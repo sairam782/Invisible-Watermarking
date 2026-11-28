@@ -12,6 +12,12 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{hyperref}
+\hypersetup{
+  pdftitle={Distribution-Preserving QIM: Histogram Detectability and Robustness Trade-offs in Invisible Watermarking},
+  pdfauthor={Abhishek Sairam Gaduputi},
+  pdfsubject={Invisible image watermarking},
+  pdfkeywords={invisible watermarking, quantization index modulation, DCT, steganalysis, valumetric scaling}
+}
 \usepackage{etoolbox}
 
 % Use colon separators instead of the IEEE template's automatic em dashes.
@@ -222,7 +228,7 @@ there is no uniform positive KS lower bound as the lattice spacing tends to zero
 \begin{proposition}[scaling]
 \label{prop:scale}
 Let an attack map the carrier $c \mapsto s\,c$ for some $s>0$.
-(i) If the $M{=}1$ cell boundary is $0$, the DP-QIM decision $\mathbb{1}\{c\geq0\}$
+(i) If the $M{=}1$ cell boundary is $0$, the DP-QIM decision $\mathbf{1}\{c\geq0\}$
 is unchanged for every $s>0$.
 (ii) For a QIM carrier $c\in L_b$, away from decision ties, decoding preserves
 $b$ iff $d_\Delta((s-1)c)<\Delta/4$, where
