@@ -13,6 +13,9 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+# Embed TrueType (Type 42) fonts instead of Type 3: IEEE PDF checks reject Type 3.
+matplotlib.rcParams["pdf.fonttype"] = 42
+matplotlib.rcParams["ps.fonttype"] = 42
 import matplotlib.pyplot as plt
 import numpy as np
 
