@@ -87,3 +87,8 @@ and [FINDINGS.md](FINDINGS.md) document what changed and why.
 ## Citation
 
 See [CITATION.cff](CITATION.cff), or cite the preprint once it is posted.
+
+## License
+
+Code is released under the [MIT License](LICENSE). The paper is licensed
+separately by the preprint server under the license chosen at submission.
