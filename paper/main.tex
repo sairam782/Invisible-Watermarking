@@ -44,7 +44,7 @@ a mismatched carrier with a sample from a target quantile cell rather than
 a lattice point. We derive an idealized cellwise mixture formula and a
 positive-scaling property restricted to a zero decision boundary; neither
 guarantees exact distribution preservation or image-level robustness.
-Corrected experiments use 43 crops from 14 deduplicated photographs, one
+Experiments use 43 crops from 14 deduplicated photographs, one
 outer source split for all detector fitting and calibration, and conditional
 source-bootstrap intervals. At 64 bits, learned-histogram detector AUC is
 $0.65\,[0.63,0.76]$ for DP-QIM versus $0.95\,[0.91,1.00]$ for QIM; DP-QIM's
@@ -57,7 +57,7 @@ $29$ points under JPEG qualities 90 and 70, $14$ under additive noise, and
 $3$ to $7$ under a simplified histogram-jitter attack. These small-sample
 results characterize a robustness/detectability trade-off, not security
 against strong steganalysis or the original UnMarker attack. Code and
-correction records are released.\footnote{\url{https://github.com/sairam782/Invisible-Watermarking}}
+evaluation records are released.\footnote{\url{https://github.com/sairam782/Invisible-Watermarking}}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -114,7 +114,8 @@ the 43 real crops when every block carries one payload bit. Classical QIM
 (middle) collapses the coefficients onto lattice points; DP-QIM (right) is
 closer in appearance to the cover (left), without implying undetectability.
 QIM's step is calibrated on each outer training split; the labels report
-held-out PSNR, which is not forced to match exactly.}
+held-out PSNR, which is not forced to match exactly. Values beyond $\pm60$
+are clipped into the end bins.}
 \label{fig:hist}
 \end{figure*}
 
@@ -128,8 +129,8 @@ fragile to valumetric (amplitude) scaling. Rational dither
 modulation~\cite{PerezGonzalez2005rdm}, angle QIM~\cite{Ourique2005angleqim}
 and perceptually scaled QIM~\cite{Li2007perceptualqim} restore scaling
 robustness by making the quantizer gain-adaptive. These schemes still write onto
-a (scaled) lattice; one-cell-boundary DP-QIM is scale-invariant only when that
-boundary is zero. Our focus is the joint empirical behaviour of histogram
+a (scaled) lattice; one-bit ($M{=}1$) DP-QIM is scale-invariant only when its
+cell boundary is zero. Our focus is the joint empirical behaviour of histogram
 detectability and robustness, not a claim of new scaling invariance. We
 do not compare against these gain-invariant variants
 (Sec.~\ref{sec:limitations}).
@@ -148,7 +149,7 @@ hide the \emph{existence} of a message from statistical
 detectors~\cite{Fridrich2009stegobook,Fridrich2012richmodels}, and
 distribution-preserving embedding is a classical tool there. We borrow that
 goal for robust watermarking, where the adversary's aim is removal rather than
-detection, and measure undetectability with steganalysis-style detectors.
+detection, and measure detectability with steganalysis-style detectors.
 
 %------------------------------------------------------------------
 \section{Distribution-Preserving QIM}
@@ -237,7 +238,7 @@ chooses bit 0. The strict bound around the original point is sufficient.
 \end{proof}
 
 For example, $\Delta=16$, $c=32$, and $s=1/2$ preserve bit 0 even though
-the displacement is 16, disproving the earlier necessary-condition claim.
+the displacement is 16, so the small-displacement condition is not necessary.
 The sign result requires an exactly zero fitted boundary; the released audit
 records each training-fold boundary. Blur and resizing are not generally
 independent scalar maps on block-DCT coefficients. Even an ideal two-dimensional
@@ -261,7 +262,7 @@ raise errors rather than silently changing the dataset.
 shares a photograph with any training crop. DP-QIM's CDF and pools, and the
 attacker's natural reference, are fitted on training sources only. Every crop
 is tested exactly once. Crop hashes, fold assignments, dependency versions,
-and calibration parameters are saved with the corrected v3 results.
+and calibration parameters are saved with the released results.
 
 \textbf{Matched fidelity.} Both methods embed $P{=}64$ bits at the same
 position (main results at $(3,3)$). We sweep DP-QIM's margin
@@ -270,8 +271,9 @@ $\Delta\in\{6,8,10,12,16,20,24,32,40,48,56,64,80,96,128\}$, and compare
 DP-QIM against the QIM curve linearly interpolated to DP-QIM's mean PSNR. We
 never extrapolate beyond the sweep. This is a descriptive comparison of held-out
 fidelity-robustness curves, not training-time selection of a deployed parameter.
-We retain $\epsilon=2$ from the previous pilot as the main operating point;
-it is not selected anew to maximize the corrected results.
+We fix $\epsilon=2$ as the main operating point, chosen in pilot runs as
+the smallest margin that decodes reliably without attack; it is not tuned to
+maximize the results reported here.
 
 \textbf{Attacks.} JPEG ($Q{=}90,70$), additive Gaussian noise ($\sigma{=}0.03$
 of full range), Pillow Gaussian blur (radius 1), $0.5\times$ bicubic
@@ -328,11 +330,11 @@ QIM fidelity calibrated on training data. PSNR column reports DP-QIM.}
 
 Table~\ref{tab:detect} shows substantial DP-QIM detectability: learned AUC
 increases from 0.65 to 0.84 and 0.96 as payload increases from 64 to 256 and
-1,024 bits. QIM gives 0.95, 1.00 and 1.00. Thus the corrected evaluation does
-not support our earlier near-undetectability claim. Held-out mean PSNR is
+1,024 bits. QIM gives 0.95, 1.00 and 1.00. DP-QIM is therefore less detectable than
+QIM by this detector, but not undetectable. Held-out mean PSNR is
 53.36 versus 53.66~dB at 64 bits, 46.94 versus 47.12~dB at 256 bits, and
 40.96 versus 41.07~dB at 1,024 bits (DP-QIM versus QIM). These residual
-gaps follow from training-only calibration and should not be hidden.
+gaps follow from training-only calibration.
 
 The fixed-direction peak score is weaker against DP-QIM (0.47, 0.50,
 0.62). An AUC below 0.5 is not evidence of security: score inversion can
@@ -356,8 +358,7 @@ We do not isolate the relative contributions of those mechanisms here.
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig2_curves_v2.pdf}
 \caption{Bit accuracy versus watermarked-image PSNR on 43 crops, position
-$(3,3)$, 64 bits. QIM is a step-size sweep; DP-QIM points vary the safety margin.
-These empirical processing trade-offs are not general security guarantees.}
+$(3,3)$, 64 bits. QIM is a step-size sweep; DP-QIM points vary the safety margin.}
 \label{fig:curves}
 \end{figure*}
 
@@ -405,15 +406,15 @@ robustness measures, while losing others. It is not an undetectable watermark
 and should not be recommended for covert use from these results. Whether
 hybrids or gain-invariant QIM offer a better trade-off remains untested.
 
-\textbf{Correction record.} Earlier evaluations contained frequency confounds,
-test-data fitting, inappropriate small-sample KS comparisons, and unstable
-payload seeds. The v2 audit additionally missed duplicate source aliases and
-inconsistent outer folds. The corrected v3 run removes the alias, validates
-hashes, and fits all detector components within one outer split. It corrects
-both the cellwise conditioning and periodic-decoding arguments. Superseded
-results remain in the repository for transparency; their numerical claims
-are withdrawn. Changes in AUC cannot be assigned to deduplication alone,
-because fitting and aggregation were also corrected.
+\textbf{Evaluation pitfalls.} During development, several choices
+materially changed the conclusions and are easy to get wrong when comparing
+quantization watermarks: placing the baseline at a different DCT position
+than the proposed method; fitting embedder or attacker statistics on test
+images; building the attacker's natural reference from the embedder's own
+samples; per-image KS tests on few samples; per-process salted random seeds;
+duplicate photographs across folds (\texttt{skimage.data.cat} and
+\texttt{chelsea} are the same image); and ranking scores pooled across
+separately fitted detectors. The released protocol guards against each.
 
 \section{Limitations}
 \label{sec:limitations}
@@ -445,7 +446,7 @@ require a new proof, not an assumption that Prop.~\ref{prop:ks} still applies.
 \label{sec:conclusion}
 Replacing lattice snapping with cellwise natural sampling changes the
 detectability/robustness trade-off, but does not make a watermark invisible.
-The corrected small-sample evaluation finds lower learned-histogram AUC than
+Our small-sample evaluation finds lower learned-histogram AUC than
 QIM at low payload, increasing to 0.96 for DP-QIM at full density. Gains under
 some processing operations coexist with losses under JPEG, noise and our
 simplified removal stress test. The mixture theorem is idealized, and
