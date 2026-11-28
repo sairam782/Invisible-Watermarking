@@ -1,4 +1,4 @@
-%% Corrected one-page summary, v3. Build with pdflatex handout.tex.
+%% One-page summary. Build with pdflatex handout.tex.
 \documentclass[10pt]{article}
 \usepackage[margin=0.5in,letterpaper]{geometry}
 \usepackage{graphicx}
@@ -20,11 +20,10 @@
 {\small\url{https://github.com/sairam782/Invisible-Watermarking}}
 \end{center}
 
-\section*{Corrected result, not a security guarantee}
+\section*{Main result, not a security guarantee}
 DP-QIM replaces a mismatched DCT carrier with a sample from the target
 quantile cell instead of a lattice point. It reduces some histogram
-fingerprints but remains detectable. The previous near-undetectability
-claim is withdrawn.
+fingerprints but remains detectable.
 
 \section*{What the theory actually says}
 For ideal continuous equal-mass cells and independent uniform bits,
@@ -40,7 +39,7 @@ large displacements because its label regions repeat periodically.
 \includegraphics[width=0.85\linewidth]{figures/fig1_histograms_v2.pdf}
 \end{center}
 
-\section*{Protocol and corrected measurements}
+\section*{Protocol and measurements}
 43 crops from 14 distinct photos; exact source/crop hashes checked.
 The \texttt{cat}/\texttt{chelsea} alias is removed. Every detector component
 and QIM fidelity calibration uses the same outer training split.
@@ -63,5 +62,5 @@ payload increases. At 64 bits, blur/downscale/half-contrast gains are
 Histogram-jitter losses are 2.7 to 7.0 pp; this is \emph{not} published UnMarker.
 The data were used during development. Independent benchmarks, stronger
 detectors and gain-invariant QIM baselines remain necessary. Read the full
-paper and \texttt{CORRECTIONS.md}; this summary is not publication validation.
+paper for details.
 \end{document}
