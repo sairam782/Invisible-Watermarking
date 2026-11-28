@@ -1,51 +1,47 @@
-# Invisible Watermarking
+# Distribution-Preserving QIM
 
-Research code and corrected draft for **Distribution-Preserving QIM: Histogram Detectability and Robustness Trade-offs in Invisible Watermarking**.
+Code, data records and manuscript for
 
-## Correction status
+> **Distribution-Preserving QIM: Histogram Detectability and Robustness
+> Trade-offs in Invisible Watermarking**
+> Abhishek Sairam Gaduputi, Department of Data Science, New Jersey Institute of Technology
 
-The v2 near-undetectability claim is withdrawn. Review found a duplicate-photo
-alias across folds, inconsistent detector evaluation splits, and two mathematical
-claims needing correction. See [CORRECTIONS.md](CORRECTIONS.md).
+- Paper (PDF): [`submission/Gaduputi_DP-QIM_preprint.pdf`](submission/Gaduputi_DP-QIM_preprint.pdf)
+- LaTeX source: [`paper/`](paper/) (packaged: [`submission/arxiv_source.zip`](submission/arxiv_source.zip))
+- One-page summary: [`paper/handout.pdf`](paper/handout.pdf)
+- Preprint link: *to be added once posted*
 
-The corrected v3 evaluation uses **43 crops from 14 distinct source photos**.
-All detector fitting, fidelity calibration and peak references stay within the
-same outer training split. This remains a small exploratory study, not a
-validated security system or a claim of publication readiness.
+## Summary
 
-## Corrected results
+Quantization index modulation (QIM) writes DCT coefficients onto a lattice,
+leaving a histogram fingerprint. DP-QIM instead replaces a mismatched carrier
+with a natural sample from the target quantile cell. On 43 crops from 14
+deduplicated photographs, with the baseline at the same DCT position and
+interpolated to matched PSNR:
 
-| Payload | DP-QIM learned AUC | QIM learned AUC | DP / QIM test PSNR |
+| Payload | DP-QIM learned-detector AUC | QIM learned-detector AUC | DP / QIM test PSNR |
 |---|---|---|---|
 | 64 bits | 0.65 [0.63, 0.76] | 0.95 [0.91, 1.00] | 53.36 / 53.66 dB |
 | 256 bits | 0.84 [0.79, 0.92] | 1.00 [1.00, 1.00] | 46.94 / 47.12 dB |
 | 1,024 bits | 0.96 [0.91, 1.00] | 1.00 [1.00, 1.00] | 40.96 / 41.07 dB |
 
-AUC is a crop-weighted mean of within-fold AUCs. Intervals are source-bootstrap
-percentile intervals conditional on the fixed split and fitted models. They do
-not include retraining uncertainty. An interval [1, 1] does not establish
-population-perfect detection. Higher AUC means easier detection: DP-QIM is detectable.
+AUC 0.5 means chance; higher means easier detection. DP-QIM is less
+detectable than QIM at low payload, but it is detectable. AUC is a
+crop-weighted mean of within-fold AUCs; intervals are source-bootstrap
+percentiles conditional on the fixed split and fitted models.
 
-At 64 bits and position (3,3), interpolated-PSNR robustness differences are
-+34.8 pp (blur), +33.4 pp (downscaling), +20.8 pp (half contrast), -15.8 pp
-(JPEG 90), -28.6 pp (JPEG 70), and -14.1 pp (noise). Histogram jitter gives
--2.7 and -7.0 pp; this stress test is **not the published UnMarker attack**.
-
-## Paper and evidence
-
-- [Corrected PDF](submission/Gaduputi_DP-QIM_preprint.pdf)
-- [Submission source ZIP](submission/arxiv_source.zip)
-- [Build and review checklist](SUBMIT.md)
-- Current raw records, predictions, fold audit and dependency versions: `results/v3/`
-- Superseded records retained unchanged: `results/v2/`
-- The author's existing AI-assistance disclosure remains in the paper.
+Bit-accuracy difference from matched QIM at 64 bits, position (3,3):
++34.8 pp under blur, +33.4 pp under 0.5x downscaling, +20.8 pp under 0.5x
+contrast; -15.8 pp under JPEG 90, -28.6 pp under JPEG 70, -14.1 pp under
+additive noise, and -2.7 / -7.0 pp under a simplified histogram-jitter
+stress test (not the published UnMarker attack).
 
 ## Reproduce
 
-Use Python 3.12 and the pinned environment from the corrected run:
+Python 3.12 with the pinned environment:
 
 ```bash
-pip install -r requirements-v3.txt
+pip install -r requirements-v3.txt      # or requirements.txt for unpinned versions
 pytest -q
 python -m experiments.eval_v2 curves --uv 3 3
 python -m experiments.eval_v2 curves --uv 2 2
@@ -55,16 +51,39 @@ python -m experiments.tables_v2
 python -m experiments.figures_v2
 ```
 
-The `eval_v2`, `tables_v2` and `figures_v2` module names are retained for
-compatibility, but now use v3 data. The old `detect_v2` entry point redirects
-to v3. Completed raw-result paths are protected from overwrite. For a rerun,
-preserve the existing `results/v3` folder elsewhere first; do not mix old and
-new records. Source images must be available through scikit-image/Matplotlib;
-missing inputs now fail explicitly. Dataset and crop hashes are recorded.
+Results are written to `results/v3/` (raw per-image records, per-example
+detector scores, fold and crop-hash audit, dependency versions). The `_v2`
+module names are historical; they read and write v3 data. Existing result
+files are protected from overwrite, so move `results/v3/` aside before a full
+rerun. Source images come from scikit-image and Matplotlib; missing inputs
+raise an error rather than silently shrinking the dataset.
 
-## Remaining limitations
+## Layout
 
-One small dataset, one split, one public selection seed, simple histogram
-classifiers, and no gain-invariant QIM or learned-watermark baselines.
-Exact hashes do not detect near-duplicate subjects. Stronger independent
-validation and a references/novelty review are still needed before submission.
+```
+src/            watermarking methods, attacks, metrics, evaluation protocol
+experiments/    scripts that produce results/v3 and the paper's tables and figures
+tests/          pytest suite
+paper/          LaTeX manuscript, generated tables and figures, handout
+results/v3/     results reported in the paper
+results/v2/     earlier records, kept for transparency (superseded)
+submission/     files for preprint submission
+```
+
+## Limitations
+
+One small dataset, one fixed split and selection seed, histogram-based
+detectors, and no gain-invariant QIM or learned-watermark baselines. Exact
+hashes do not detect near-duplicate subjects. See the paper's Limitations
+section.
+
+## History
+
+Earlier internal versions of this evaluation contained errors (a duplicate
+photo across folds, detector-fitting leakage, and two overstated
+propositions). They were fixed before release; [CORRECTIONS.md](CORRECTIONS.md)
+and [FINDINGS.md](FINDINGS.md) document what changed and why.
+
+## Citation
+
+See [CITATION.cff](CITATION.cff), or cite the preprint once it is posted.

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+title: "Distribution-Preserving QIM: Histogram Detectability and Robustness Trade-offs in Invisible Watermarking"
+authors:
+  - family-names: Gaduputi
+    given-names: Abhishek Sairam
+    affiliation: "Department of Data Science, New Jersey Institute of Technology"
+repository-code: "https://github.com/sairam782/Invisible-Watermarking"
+type: software
+keywords:
+  - invisible watermarking
+  - quantization index modulation
+  - DCT
+  - steganalysis
