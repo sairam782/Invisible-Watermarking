@@ -1,4 +1,4 @@
-# Scaled (v4) runs, e.g. on NJIT Wulver. Python >= 3.10.
+# Scaled (v4) runs, locally or on a Slurm cluster. Python >= 3.10.
 # Lower bounds are the versions the v4 code was tested with locally
 # (numpy 2.5.3, scipy 1.18.1, Pillow 13.0, scikit-image 0.26.0,
 # scikit-learn 1.10.0, matplotlib 3.11.2, Python 3.13). slurm/setup_env.sh
