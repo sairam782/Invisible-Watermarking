@@ -29,3 +29,10 @@ paper/*.synctex.gz
 paper/*.fdb_latexmk
 paper/*.fls
 paper/main.pdf
+
+paper_icict/*.aux
+paper_icict/*.log
+paper_icict/*.out
+paper_icict/*.bbl
+paper_icict/*.blg
+slurm/logs/

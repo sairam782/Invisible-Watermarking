@@ -1,0 +1,19 @@
+\begin{tabular}{lcc}
+\toprule
+ & RivaGAN & DP-QIM \\
+\midrule
+PSNR (dB) & 42.4 & 56.3 \\
+None & 0.99 & 1.00 \\
+JPEG $Q{=}90$ & 0.97 & 0.85 \\
+JPEG $Q{=}70$ & 0.91 & 0.70 \\
+Noise $\sigma{=}0.03$ & 0.98 & 0.84 \\
+Blur $r{=}1$ & 0.99 & 0.85 \\
+Downscale $0.5\times$ & 0.99 & 0.83 \\
+Contrast $\times0.5$ & 0.95 & 0.97 \\
+Jitter $\tau{=}2,j{=}0.5$ & 0.98 & 0.97 \\
+Jitter $\tau{=}1.5,j{=}1$ & 0.96 & 0.92 \\
+AUC, histogram LR & 0.60 & 0.60 \\
+AUC, co-occurrence LR & 0.57 & 0.63 \\
+AUC, peak statistic & 0.50 & 0.48 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,370 @@
+[
+  {
+    "payload": 64,
+    "dp_margin": 1.0,
+    "n_test_crops": 43,
+    "auc_aggregation": "test-crop-weighted within-fold AUC",
+    "ci_scope": "source bootstrap conditional on fitted models and fixed split",
+    "dp_psnr": 53.27057458647353,
+    "dp_auc_learned": 0.6546511627906977,
+    "dp_auc_learned_ci": [
+      0.6171082743653926,
+      0.7940948598630723
+    ],
+    "dp_auc_cooc": 0.6917312661498709,
+    "dp_auc_cooc_ci": [
+      0.6713799381878996,
+      0.8074112950058071
+    ],
+    "dp_auc_peak": 0.46492248062015507,
+    "dp_auc_peak_ci": [
+      0.39430836236933803,
+      0.48718749999999994
+    ],
+    "qim_psnr": 53.68389362805357,
+    "qim_step": [
+      52,
+      64,
+      46,
+      58,
+      46
+    ],
+    "qim_auc_learned": 0.9980620155038761,
+    "qim_auc_learned_ci": [
+      0.9948697916666666,
+      1.0
+    ],
+    "qim_auc_cooc": 0.8875968992248061,
+    "qim_auc_cooc_ci": [
+      0.8460705814583899,
+      1.0
+    ],
+    "qim_auc_peak": 0.6397932816537468,
+    "qim_auc_peak_ci": [
+      0.48897777113237645,
+      0.7683369447581402
+    ],
+    "rdm_psnr": 53.63014148382055,
+    "rdm_step": [
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      4.5
+    ],
+    "rdm_auc_learned": 0.613953488372093,
+    "rdm_auc_learned_ci": [
+      0.5309508348794063,
+      0.7492680180180179
+    ],
+    "rdm_auc_cooc": 0.7213178294573643,
+    "rdm_auc_cooc_ci": [
+      0.7218511904761905,
+      0.8932583841463414
+    ],
+    "rdm_auc_peak": 0.5551033591731267,
+    "rdm_auc_peak_ci": [
+      0.46717602237654327,
+      0.6548212123918392
+    ]
+  },
+  {
+    "payload": 64,
+    "dp_margin": 2.0,
+    "n_test_crops": 43,
+    "auc_aggregation": "test-crop-weighted within-fold AUC",
+    "ci_scope": "source bootstrap conditional on fitted models and fixed split",
+    "dp_psnr": 53.359780432781335,
+    "dp_auc_learned": 0.6474160206718347,
+    "dp_auc_learned_ci": [
+      0.6285448908730158,
+      0.7629624417701861
+    ],
+    "dp_auc_cooc": 0.6507751937984496,
+    "dp_auc_cooc_ci": [
+      0.6466666666666667,
+      0.7590815781440781
+    ],
+    "dp_auc_peak": 0.46828165374677,
+    "dp_auc_peak_ci": [
+      0.4099992559523809,
+      0.493404356060606
+    ],
+    "qim_psnr": 53.660428977975656,
+    "qim_step": [
+      46,
+      62,
+      48,
+      64,
+      52
+    ],
+    "qim_auc_learned": 0.9470284237726098,
+    "qim_auc_learned_ci": [
+      0.9093721064814815,
+      1.0
+    ],
+    "qim_auc_cooc": 0.8959948320413436,
+    "qim_auc_cooc_ci": [
+      0.8457084193326452,
+      0.9946822508398656
+    ],
+    "qim_auc_peak": 0.6443798449612402,
+    "qim_auc_peak_ci": [
+      0.5170468304843305,
+      0.7679121146680216
+    ],
+    "rdm_psnr": 53.63014148382055,
+    "rdm_step": [
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      4.5
+    ],
+    "rdm_auc_learned": 0.613953488372093,
+    "rdm_auc_learned_ci": [
+      0.5309508348794063,
+      0.7492680180180179
+    ],
+    "rdm_auc_cooc": 0.7213178294573643,
+    "rdm_auc_cooc_ci": [
+      0.7218511904761905,
+      0.8932583841463414
+    ],
+    "rdm_auc_peak": 0.5551033591731267,
+    "rdm_auc_peak_ci": [
+      0.46717602237654327,
+      0.6548212123918392
+    ]
+  },
+  {
+    "payload": 256,
+    "dp_margin": 1.0,
+    "n_test_crops": 43,
+    "auc_aggregation": "test-crop-weighted within-fold AUC",
+    "ci_scope": "source bootstrap conditional on fitted models and fixed split",
+    "dp_psnr": 47.230688545588926,
+    "dp_auc_learned": 0.7847545219638242,
+    "dp_auc_learned_ci": [
+      0.7561359162895928,
+      0.9185522700119474
+    ],
+    "dp_auc_cooc": 0.8408268733850128,
+    "dp_auc_cooc_ci": [
+      0.8140117872807016,
+      0.9539149720893141
+    ],
+    "dp_auc_peak": 0.44412144702842377,
+    "dp_auc_peak_ci": [
+      0.30853196693657214,
+      0.48333457503036287
+    ],
+    "qim_psnr": 47.41767267024475,
+    "qim_step": [
+      54,
+      64,
+      48,
+      58,
+      56
+    ],
+    "qim_auc_learned": 1.0,
+    "qim_auc_learned_ci": [
+      1.0,
+      1.0
+    ],
+    "qim_auc_cooc": 0.9483204134366925,
+    "qim_auc_cooc_ci": [
+      0.8897162260489934,
+      1.0
+    ],
+    "qim_auc_peak": 0.8840439276485788,
+    "qim_auc_peak_ci": [
+      0.7374519230769231,
+      0.9970255398671096
+    ],
+    "rdm_psnr": 47.908956154792364,
+    "rdm_step": [
+      4.0,
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "rdm_auc_learned": 0.6475452196382429,
+    "rdm_auc_learned_ci": [
+      0.5237142227631358,
+      0.8272272458628841
+    ],
+    "rdm_auc_cooc": 0.9211886304909561,
+    "rdm_auc_cooc_ci": [
+      0.8745881595881595,
+      1.0
+    ],
+    "rdm_auc_peak": 0.6370801033591732,
+    "rdm_auc_peak_ci": [
+      0.4630681818181818,
+      0.8171609680693982
+    ]
+  },
+  {
+    "payload": 256,
+    "dp_margin": 2.0,
+    "n_test_crops": 43,
+    "auc_aggregation": "test-crop-weighted within-fold AUC",
+    "ci_scope": "source bootstrap conditional on fitted models and fixed split",
+    "dp_psnr": 46.942181833585785,
+    "dp_auc_learned": 0.8364341085271318,
+    "dp_auc_learned_ci": [
+      0.7910816586986468,
+      0.9217397422301983
+    ],
+    "dp_auc_cooc": 0.8627906976744186,
+    "dp_auc_cooc_ci": [
+      0.8146740362811791,
+      0.9538074776128196
+    ],
+    "dp_auc_peak": 0.49521963824289406,
+    "dp_auc_peak_ci": [
+      0.3899075496675943,
+      0.5859721068660022
+    ],
+    "qim_psnr": 47.118272726056055,
+    "qim_step": [
+      50,
+      64,
+      54,
+      64,
+      56
+    ],
+    "qim_auc_learned": 1.0,
+    "qim_auc_learned_ci": [
+      1.0,
+      1.0
+    ],
+    "qim_auc_cooc": 0.9483204134366925,
+    "qim_auc_cooc_ci": [
+      0.8897162260489934,
+      1.0
+    ],
+    "qim_auc_peak": 0.8330103359173127,
+    "qim_auc_peak_ci": [
+      0.6676099941724941,
+      1.0
+    ],
+    "rdm_psnr": 47.908956154792364,
+    "rdm_step": [
+      4.0,
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "rdm_auc_learned": 0.6475452196382429,
+    "rdm_auc_learned_ci": [
+      0.5237142227631358,
+      0.8272272458628841
+    ],
+    "rdm_auc_cooc": 0.9211886304909561,
+    "rdm_auc_cooc_ci": [
+      0.8745881595881595,
+      1.0
+    ],
+    "rdm_auc_peak": 0.6370801033591732,
+    "rdm_auc_peak_ci": [
+      0.4630681818181818,
+      0.8171609680693982
+    ]
+  },
+  {
+    "payload": 1024,
+    "dp_margin": 1.0,
+    "n_test_crops": 43,
+    "auc_aggregation": "test-crop-weighted within-fold AUC",
+    "ci_scope": "source bootstrap conditional on fitted models and fixed split",
+    "dp_psnr": 41.267867524923204,
+    "dp_auc_learned": 0.8767441860465117,
+    "dp_auc_learned_ci": [
+      0.8342235757939538,
+      1.0
+    ],
+    "dp_auc_cooc": 1.0,
+    "dp_auc_cooc_ci": [
+      1.0,
+      1.0
+    ],
+    "dp_auc_peak": 0.5985142118863049,
+    "dp_auc_peak_ci": [
+      0.3661473214285714,
+      0.7994063101066616
+    ],
+    "qim_psnr": 41.41685229406452,
+    "qim_step": [
+      54,
+      62,
+      50,
+      58,
+      56
+    ],
+    "qim_auc_learned": 1.0,
+    "qim_auc_learned_ci": [
+      1.0,
+      1.0
+    ],
+    "qim_auc_cooc": 1.0,
+    "qim_auc_cooc_ci": [
+      1.0,
+      1.0
+    ],
+    "qim_auc_peak": 0.9515503875968991,
+    "qim_auc_peak_ci": [
+      0.8551136363636364,
+      1.0
+    ]
+  },
+  {
+    "payload": 1024,
+    "dp_margin": 2.0,
+    "n_test_crops": 43,
+    "auc_aggregation": "test-crop-weighted within-fold AUC",
+    "ci_scope": "source bootstrap conditional on fitted models and fixed split",
+    "dp_psnr": 40.95876316371198,
+    "dp_auc_learned": 0.9552971576227391,
+    "dp_auc_learned_ci": [
+      0.9099368368271222,
+      1.0
+    ],
+    "dp_auc_cooc": 0.9948320413436693,
+    "dp_auc_cooc_ci": [
+      0.9880925568425568,
+      1.0
+    ],
+    "dp_auc_peak": 0.6239018087855297,
+    "dp_auc_peak_ci": [
+      0.4039879414298018,
+      0.801632771164021
+    ],
+    "qim_psnr": 41.072794395453414,
+    "qim_step": [
+      54,
+      64,
+      52,
+      64,
+      56
+    ],
+    "qim_auc_learned": 1.0,
+    "qim_auc_learned_ci": [
+      1.0,
+      1.0
+    ],
+    "qim_auc_cooc": 1.0,
+    "qim_auc_cooc_ci": [
+      1.0,
+      1.0
+    ],
+    "qim_auc_peak": 0.9689922480620154,
+    "qim_auc_peak_ci": [
+      0.9214285714285715,
+      1.0
+    ]
+  }
+]

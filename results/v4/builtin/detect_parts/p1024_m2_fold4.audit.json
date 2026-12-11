@@ -1,0 +1,23 @@
+{
+ "fold": 4,
+ "payload": 1024,
+ "margin": 2.0,
+ "cdf_boundary": 0.0,
+ "dp_calib_psnr": 41.322266565571994,
+ "n_train": 41,
+ "n_test": 2,
+ "n_calib": 41,
+ "qim_delta": 56,
+ "qim_calib_psnr": 41.262201809644424,
+ "dp_test_psnr": 42.478199151691044,
+ "qim_test_psnr": 40.733868457461305,
+ "seconds": 4.364862680435181,
+ "corpus": {
+  "dataset": "builtin",
+  "sources": 14,
+  "aliases": {
+   "cat": "chelsea"
+  },
+  "too_small": []
+ }
+}

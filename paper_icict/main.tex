@@ -1,0 +1,412 @@
+%% ICICT 2027 submission (double-blind). Build:
+%%   pdflatex main && bibtex main && pdflatex main && pdflatex main
+%% Every number in this file comes from generated/<tag>/numbers.tex, written by
+%%   python -m experiments.icict_tables --results results/v4/<tag> --tag <tag>
+%% Set \restag below to the corpus whose results should appear.
+
+\documentclass[conference,10pt]{IEEEtran}
+
+\usepackage[nocompress]{cite}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+% Anonymous review: no author metadata is written into the PDF.
+\usepackage[pdfauthor={},pdfcreator={},pdfproducer={}]{hyperref}
+\hypersetup{pdftitle={Distribution-Preserving QIM Versus Gain-Invariant Lattice Codes}}
+
+\patchcmd{\abstract}{---}{:\ }{}{\PackageError{paper}{abstract separator}{}}
+\patchcmd{\IEEEkeywords}{---}{:\ }{}{\PackageError{paper}{keywords separator}{}}
+
+\newtheorem{proposition}{Proposition}
+
+%% ---------------------------------------------------------------- results
+\def\restag{builtin}            % builtin | kodak | div2k | bossbase
+\input{generated/\restag/numbers.tex}
+\newcommand{\gen}[1]{generated/\restag/#1}
+\newcommand{\codeurl}{\url{https://anonymous.4open.science/r/XXXX}}  % TODO: anonymous mirror
+\newcommand{\provisional}{\ifdefstring{\restag}{builtin}{%
+  \noindent\fbox{\parbox{0.95\columnwidth}{\color{red}\footnotesize DRAFT: numbers are from
+  the 43-crop development set, not the Wulver runs. Switch \texttt{\textbackslash restag}
+  and re-check every claim marked in CLAIMS.md before submission.}}\par\medskip}{}}
+
+\begin{document}
+
+\title{Distribution-Preserving QIM Versus Gain-Invariant Lattice Codes:
+Detectability and Robustness of DCT Watermarks}
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Affiliation withheld for double-blind review}}
+
+\maketitle
+
+\begin{abstract}
+Quantization index modulation (QIM) leaves lattice spikes in the histogram of
+its carrier coefficients. Distribution-preserving QIM (DP-QIM) instead moves a
+mismatched carrier to a natural sample drawn from an adjacent quantile cell.
+We give an idealized mixture law for its marginal and a zero-boundary scaling
+property. We then compare DP-QIM with fixed-step QIM, with rational dither
+modulation (RDM), a gain-invariant lattice code, and with a pretrained
+learned watermark. All methods share one protocol: \NCrops{} crops from \NSources{}
+\DataName{} sources, five folds grouped by source, training-only fitting and
+calibration, and source-bootstrap intervals. At 64 bits and \dpPSNR~dB, a
+histogram detector scores AUC \aucDPlearnedA{} on DP-QIM, \aucQIMlearnedA{}
+on QIM and \aucRDMlearnedA{} on RDM. A co-occurrence detector scores
+\aucDPcoocA, \aucQIMcoocA{} and \aucRDMcoocA. Against QIM at matched PSNR,
+DP-QIM gains \gQblur{} and \gQdown{} percentage points (pp) of bit accuracy
+under blur and downscaling and loses \gQjpegB{}~pp under JPEG~70. Against RDM
+at matched pooled PSNR, the same differences are \gRpblur, \gRpdown{} and
+\gRpjpegB~pp. Most of DP-QIM's advantage over QIM is therefore shared by a
+gain-invariant lattice code. What remains distinctive is a more uniform
+per-image distortion and a co-occurrence AUC that is lower in point estimate.
+Neither method is statistically invisible.
+\end{abstract}
+
+\begin{IEEEkeywords}
+invisible watermarking, quantization index modulation, rational dither
+modulation, steganalysis, DCT
+\end{IEEEkeywords}
+
+\provisional
+
+%------------------------------------------------------------------
+\section{Introduction}
+
+Invisible watermarks are a primary tool for tracing image provenance,
+including that of AI-generated content~\cite{Cox2007book}. They are fragile
+against adaptive adversaries: UnMarker~\cite{Kassis2025unmarker} removes
+deployed watermarks by locating spectral statistics that differ from natural
+images, and regeneration erases them~\cite{Zhao2023removable,Erasing2024neurips}.
+QIM~\cite{Chen2001qim} is especially exposed to statistical attacks. It writes
+each carrier onto one of two interleaved lattices, so the carrier histogram
+collapses onto spikes (Fig.~\ref{fig:hist}).
+
+DP-QIM keeps the decision rule of one-bit quantization but replaces lattice
+snapping with natural resampling. A carrier already in a cell of the right
+label is untouched; otherwise it is replaced by a training-image coefficient
+from the interior of an adjacent equal-mass cell. Fixed-step QIM is an easy
+baseline, however: DP-QIM's cell boundary sits at the carrier median, which is
+near zero, so it inherits a form of gain invariance that QIM lacks. The fair
+question is how DP-QIM compares with a lattice code that is \emph{also}
+gain-invariant. Our contributions are:
+\begin{enumerate}
+\item The DP-QIM rule with two scoped properties: an idealized cellwise mixture
+law and zero-boundary scaling invariance (Sec.~\ref{sec:method}). We contrast
+the rule with model-based steganography~\cite{Sallee2003mbs}.
+\item A source-grouped, training-only protocol on standard corpora. It compares
+fixed-step QIM, RDM~\cite{PerezGonzalez2005rdm} and DP-QIM at the same DCT
+position and matched fidelity, and adds a pretrained learned
+watermark~\cite{Zhang2019rivagan} and a co-occurrence
+detector~\cite{Kodovsky2012jrm} (Sec.~\ref{sec:protocol}).
+\item Evidence that RDM reproduces most of DP-QIM's robustness gains over QIM,
+with a comparable histogram footprint (Sec.~\ref{sec:results}).
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{\gen{fig_hist.pdf}}
+\caption{Histogram (log scale) of DCT coefficient $(3,3)$ over every block of
+held-out crops at 256 bits per $256{\times}256$ crop. Step sizes are calibrated
+on training folds to DP-QIM's PSNR. QIM shows lattice spikes; RDM's
+content-dependent step and DP-QIM's resampling both smear them, which does not
+imply undetectability (Table~\ref{tab:detect}). Values beyond $\pm40$ are
+clipped into the end bins.}
+\label{fig:hist}
+\end{figure*}
+
+%------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Gain-invariant QIM.} Dither modulation is near-optimal under additive
+noise~\cite{PerezGonzalez2003knownhost} but fails under valumetric scaling.
+RDM~\cite{PerezGonzalez2005rdm} divides each carrier by an $L_p$ statistic of
+previous watermarked samples, so a global gain cancels. Angle
+QIM~\cite{Ourique2005angleqim} quantizes angles and perceptual
+QIM~\cite{Li2007perceptualqim} adapts the step to a perceptual model. All of
+these still write onto a (rescaled) lattice.
+
+\textbf{Model-based steganography.} Sallee's MBS~\cite{Sallee2003mbs} is the
+closest precursor to DP-QIM. MBS fits a parametric (generalized Cauchy) model
+to each JPEG AC histogram. It splits every quantized coefficient into a
+coarse bin, which it keeps, and an offset within the bin, which it regenerates
+by entropy-decoding the message under the model's conditional distribution.
+The modelled histogram is preserved by construction. DP-QIM differs in four
+ways. (i)~\emph{Goal:} MBS hides the existence of a message and tolerates no
+processing, since any requantization destroys it. DP-QIM is a robust watermark
+that must be decoded after blur, scaling and compression. (ii)~\emph{Where
+bits live:} MBS stores bits in fine within-bin offsets that change by small
+amounts. DP-QIM stores one bit in which of two median-split half-lines a carrier
+occupies, and moves only mismatched carriers, by a jump across the boundary
+that keeps a margin $\epsilon$. (iii)~\emph{Model:} MBS uses a parametric
+density; DP-QIM uses empirical training pools and no density model.
+(iv)~\emph{Domain:} MBS works on quantized JPEG integers; DP-QIM works on
+real-valued block DCT of decoded pixels. MBS was broken by first-order
+statistics its model did not capture~\cite{Bohme2004breaking}. This motivates
+our co-occurrence detector, which looks beyond the marginal that DP-QIM
+targets.
+
+\textbf{Learned watermarks and steganalysis.}
+HiDDeN~\cite{Zhu2018hidden}, StegaStamp~\cite{Tancik2020stegastamp},
+RivaGAN~\cite{Zhang2019rivagan} and Stable
+Signature~\cite{Fernandez2023stablesignature} train encoder-decoder pairs
+against distortion layers. They remain removable by
+regeneration~\cite{Zhao2023removable}. Rich-model
+steganalysis~\cite{Fridrich2012richmodels,Kodovsky2012jrm} detects embedding
+through co-occurrences of residuals or DCT coefficients.
+
+%------------------------------------------------------------------
+\section{Methods}
+\label{sec:method}
+
+\textbf{Setting.} RGB images are converted to YCbCr (BT.601). The luminance is
+split into $8{\times}8$ blocks with an orthonormal DCT. A payload of $P$ bits
+is carried by coefficient $(u,v)=(3,3)$ of $P$ interior blocks chosen by a
+keyed permutation. Fixed-step \emph{DCT-QIM} snaps a carrier $c$ to
+$L_b=\{k\Delta+b\Delta/2\}$ and decodes by the nearer lattice.
+
+\textbf{DP-QIM.} Let $F$ be the empirical distribution of the carrier over
+training images. Quantiles $F^{-1}(i/2M)$ define $2M$ cells $\mathcal{C}_i$ of
+near-equal mass with labels $i \bmod 2$. A safe pool $\mathcal{P}_i$ holds
+training coefficients of $\mathcal{C}_i$ at least $\epsilon$ from its finite
+boundaries. To embed bit $b$ in carrier $c\in\mathcal{C}_k$: if $k \bmod 2=b$,
+leave $c$; otherwise draw one keyed sample from each adjacent pool and replace
+$c$ with the closer one. The decoder returns the label of the received
+coefficient's cell. We use $M{=}1$ (median split) and $\epsilon=2$.
+
+\begin{proposition}[marginal]
+\label{prop:ks}
+Let $M{=}1$ and let continuous $F$ be split at its median into cells $C_0,C_1$.
+Assume uniform independent bits and ideal independent sampling. Let
+$G_{i,\epsilon}$ be $F$ conditioned on $C_i$ and distance at least $\epsilon$
+from the boundary, with positive mass. Then the watermarked marginal is
+$P_W=\tfrac12F+\tfrac14G_{0,\epsilon}+\tfrac14G_{1,\epsilon}$, and
+$\mathrm{KS}(P_W,F)=\tfrac12\mathrm{KS}(G_\epsilon,F)\to0$ as $\epsilon\to0$,
+where $G_\epsilon=\tfrac12(G_{0,\epsilon}+G_{1,\epsilon})$.
+\end{proposition}
+\begin{proof}[Sketch]
+A carrier is kept with probability $\tfrac12$ independently of its value.
+Mismatches from each cell, with probability $\tfrac14$ each, draw from the other
+cell's safe law. Continuity gives zero mass at the median, so both safe laws
+converge to the cellwise laws.
+\end{proof}
+
+The result is idealized: finite pools, ties and 8-bit rounding break it. It
+also concerns one coefficient's marginal only, not joint statistics across
+blocks or frequencies.
+
+\begin{proposition}[scaling]
+\label{prop:scale}
+Let $c\mapsto sc$ with $s>0$. (i)~If the $M{=}1$ boundary is $0$, the DP-QIM
+decision is unchanged. (ii)~A QIM carrier in $L_b$ decodes to $b$ iff
+$d_\Delta((s-1)c)<\Delta/4$, with $d_\Delta(x)=\min_k|x-k\Delta|$.
+\end{proposition}
+\begin{proof}[Sketch]
+(i)~Positive scaling preserves both half-lines. (ii)~Decoding depends on
+displacement modulo $\Delta$; each lattice point has decision radius $\Delta/4$.
+\end{proof}
+
+\textbf{RDM baseline.} Following~\cite{PerezGonzalez2005rdm}, carriers are
+visited in keyed order. Carrier $k$ is quantized after division by
+\begin{align*}
+g_k&=\max\Big(\big(\tfrac1L\textstyle\sum_{j=k-L}^{k-1}|y_j|^p\big)^{1/p},\,g_{\min}\Big),\\
+y_k&=g_k\,Q_{b_k}(x_k/g_k),
+\end{align*}
+where $Q_b$ is dither-modulation QIM with normalized step $\Delta$. Here $y_j$
+are watermarked samples at the encoder and received samples at the decoder.
+A global gain $s>0$ cancels exactly while $g_k>g_{\min}$. We use $L=32$, $p=1$,
+$g_{\min}=0.5$, and the same position and block permutation as DP-QIM. The
+first $L$ carriers are unmodified pilots, so capacity is $L$ fewer bits.
+Because $g_k$ tracks local carrier energy, RDM embeds strongly in textured
+images and barely at all in smooth ones.
+
+%------------------------------------------------------------------
+\section{Evaluation Protocol}
+\label{sec:protocol}
+
+\textbf{Data.} We cut non-overlapping $256{\times}256$ crops on an even grid,
+at most four per source. Corpora are Kodak~\cite{Kodak} (24 photographs),
+DIV2K~\cite{Agustsson2017div2k} (900 training and validation photographs) and,
+optionally, BOSSbase~\cite{Bas2011boss}. Exact duplicate sources are removed by
+decoded-pixel hash and duplicate crops are rejected. The reported run uses
+\NCrops{} crops from \NSources{} \DataName{} sources.
+
+\textbf{Splits.} Five folds are grouped by source, so no test crop shares a
+photograph with a training crop. DP-QIM's CDF and pools, the attacker's natural
+reference and every detector are fitted on training folds only.
+
+\textbf{Matched fidelity.} Each method embeds $P{=}64$ bits at $(3,3)$ and
+sweeps one strength parameter: DP-QIM's $\epsilon\in\{0.5,\dots,6\}$, QIM's
+$\Delta\in\{6,\dots,128\}$ and RDM's $\Delta\in\{2,\dots,10\}$. DP-QIM at
+$\epsilon=2$ is compared against each baseline curve linearly interpolated to
+the same fidelity, never extrapolated. We match two fidelity measures. The
+first is the mean of per-crop PSNR. The second is \emph{pooled} PSNR, the PSNR
+of the mean per-crop MSE. Content-adaptive RDM leaves smooth crops almost
+untouched and distorts textured crops heavily. Mean PSNR rewards that, so
+pooled PSNR is the stricter match. At DP-QIM's mean PSNR of \dpPSNR~dB, RDM's
+pooled PSNR is \rdmPSNRpooledAtMean~dB (DP-QIM: \dpPSNRpooled~dB). Its worst
+crop is at \rdmPSNRminAtMean~dB (DP-QIM: \dpPSNRmin~dB).
+
+\textbf{Attacks.} The attacks are JPEG ($Q{=}90,70$), Gaussian noise
+($\sigma{=}0.03$), Gaussian blur (radius 1) and $0.5\times$ bicubic
+down-up-scaling. We also apply contrast scaling about the image mean
+($\times0.5,\times0.8$) and a histogram-jitter stress test. The jitter test is
+inspired by, but is not, UnMarker~\cite{Kassis2025unmarker}. For each AC
+position, it compares the image's coefficient histogram with a training-fold
+natural reference and adds Gaussian jitter ($j$ times the reference IQR) to
+coefficients in bins over-dense by a ratio $\tau$.
+
+\textbf{Detectors.} We use three detectors at each payload
+$P\in\{64,256,1024\}$. Baseline steps are chosen on training crops to match
+DP-QIM's training PSNR. (a)~\emph{Histogram LR:} logistic regression ($C{=}0.1$)
+on a 97-bin histogram of the carrier over all blocks. (b)~\emph{Co-occurrence
+LR:} (a) plus $11{\times}11$ co-occurrences of quantized coefficients
+($q{=}2$, $|x|\le5$). These cover horizontally and vertically adjacent blocks
+at $(3,3)$ and the four intra-block frequency neighbours. This is a
+position-targeted subset of JPEG rich models~\cite{Kodovsky2012jrm}, not the
+full model. (c)~\emph{Peak statistic:} the maximum over-density of the
+histogram relative to the training reference. Detectors know the method and
+position but not the key.
+
+\textbf{Statistics.} AUC is computed within each fold and averaged with
+test-crop weights. All 95\% intervals use 2{,}000 whole-source bootstrap
+resamples, conditional on the fitted models and the fixed split.
+
+%------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\caption{Detector ROC-AUC (0.5 = chance), crop-weighted within-fold average,
+DP-QIM $\epsilon=2$. Baseline steps are calibrated on training folds; the
+held-out PSNR columns show the residual mismatch. RDM's pilots leave
+too few blocks for 1{,}024 bits.}
+\label{tab:detect}
+\input{\gen{detect.tex}}
+\end{table*}
+
+\subsection{Detectability}
+Table~\ref{tab:detect} reports all detectors. Fixed-step QIM is detected
+almost perfectly by the histogram detector (\aucQIMlearnedA{} at 64 bits). At
+64 bits DP-QIM scores \aucDPlearnedA~\aucDPlearnedAci{} and RDM
+\aucRDMlearnedA~\aucRDMlearnedAci, so the two are not distinguishable by the
+marginal. The co-occurrence detector scores DP-QIM at \aucDPcoocA~\aucDPcoocAci{}
+and RDM at \aucRDMcoocA~\aucRDMcoocAci. At 256 bits the histogram detector
+scores RDM lower than DP-QIM (\aucRDMlearnedB{} vs.\ \aucDPlearnedB), but the
+co-occurrence detector scores RDM higher (\aucRDMcoocB{} vs.\ \aucDPcoocB;
+intervals \aucRDMcoocBci{} and \aucDPcoocBci). We do not isolate which joint
+statistic exposes RDM; its step depends on carrier energy elsewhere in the
+image, which a marginal cannot see.
+DP-QIM reaches \aucDPcoocC{} at 1{,}024 bits, so it is detectable at high
+density whatever the marginal looks like. The training-free peak statistic is
+near chance for both smeared schemes. That shows only that a fixed
+over-density test is weak, not that the schemes are secure.
+
+\begin{table*}[t]
+\centering
+\caption{Bit accuracy of DP-QIM ($\epsilon=2$, 64 bits, $(3,3)$, \dpPSNR~dB
+mean PSNR) and its difference in percentage points from each baseline
+interpolated to the same fidelity, with 95\% source-bootstrap intervals. Bold:
+interval excludes zero.}
+\label{tab:robust}
+\input{\gen{robustness.tex}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{\gen{fig_curves.pdf}}
+\caption{Bit accuracy versus mean PSNR, 64 bits at $(3,3)$. QIM and RDM are
+step sweeps; DP-QIM points vary the margin $\epsilon$.}
+\label{fig:curves}
+\end{figure*}
+
+\subsection{Robustness at matched fidelity}
+Against fixed-step QIM (Table~\ref{tab:robust}, Fig.~\ref{fig:curves}),
+DP-QIM gains \gQblur~pp under blur, \gQdown~pp under downscaling and
+\gQcontrA~pp under half contrast. It loses \gQjpegA{} and \gQjpegB~pp under
+JPEG 90 and 70 and \gQnoise~pp under noise. These are the scaling-type gains
+that Prop.~\ref{prop:scale} explains. The QIM baseline, however, has no
+protection against gain.
+
+RDM has that protection, and the picture changes. Matched on mean PSNR, RDM is
+better than DP-QIM under blur (\gRblur~pp), downscaling (\gRdown) and both
+JPEG settings (\gRjpegA, \gRjpegB). Under half contrast the difference is
+\gRcontrA~pp, so both are gain-invariant. Matched on pooled PSNR, which
+removes RDM's advantage of leaving smooth crops untouched, the blur,
+downscaling and noise differences shrink to \gRpblur, \gRpdown{} and
+\gRpnoise~pp, with intervals \gRpblurci, \gRpdownci{} and \gRpnoiseci. RDM
+still leads under JPEG 70 (\gRpjpegB~pp). DP-QIM's one consistent advantage is
+in the no-attack case (\gRpnone~pp): RDM's received-sample gain estimate
+propagates rounding errors.
+
+\subsection{Removal stress test}
+Under histogram jitter, DP-QIM's accuracy differs from matched QIM by
+\gQjitA{} and \gQjitB~pp and from pooled-matched RDM by \gRpjitA{} and
+\gRpjitB~pp. A smeared histogram did not translate into better survival of
+this removal test.
+
+\ifnum\HaveLearned=1
+\begin{table}[t]
+\centering
+\caption{Pretrained RivaGAN~\cite{Zhang2019rivagan} (32 bits, fixed strength)
+and DP-QIM ($\epsilon=2$) at 32 bits on the same held-out crops. Robustness
+rows are bit accuracy. RivaGAN is not PSNR-matched.}
+\label{tab:learned}
+{\footnotesize\input{\gen{learned.tex}}}
+\end{table}
+
+\subsection{A learned watermark}
+Table~\ref{tab:learned} runs a pretrained RivaGAN at its native strength
+(\rivapsnr~dB vs.\ \rivadppsnr~dB for DP-QIM). At that much larger
+distortion it is far more robust to JPEG~70 (\rivajpegB{} vs.\ \rivadpjpegB)
+and blur (\rivablur{} vs.\ \rivadpblur). Its residual is spread over all
+frequencies rather than one coefficient, so our position-targeted detectors
+are not designed for it (histogram AUC \rivaaucL, co-occurrence \rivaaucC).
+Its detectability needs a residual-domain steganalyzer and is not assessed here.
+\fi
+
+%------------------------------------------------------------------
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\textbf{What DP-QIM offers.} The comparison with fixed-step QIM
+overstates DP-QIM. Most of its robustness advantage comes from gain
+invariance, which RDM obtains with a lattice. RDM's marginal footprint is
+equally low because its content-dependent step smears the lattice. DP-QIM
+remains distinctive in three narrower respects: (i)~its distortion is spread
+evenly across images (worst crop \dpPSNRmin~dB vs.\ \rdmPSNRminAtMean~dB for RDM
+at equal mean PSNR); (ii)~at equal pooled fidelity it is within sampling error of RDM under
+blur, downscaling and noise; and (iii)~its co-occurrence AUC is lower than
+RDM's at 64 and 256 bits, although the intervals overlap. It loses to RDM
+under JPEG.
+
+\textbf{Limitations.} One position, one block-selection seed and one fixed
+split; the intervals do not cover retraining. Our RDM uses one window length
+and floor, and angle QIM and perceptual QIM~\cite{Ourique2005angleqim,Li2007perceptualqim}
+are not run. StegaStamp~\cite{Tancik2020stegastamp} needs TensorFlow weights
+and is not evaluated. The co-occurrence detector is a small targeted
+feature set, not a full JRM/SRM ensemble or a CNN steganalyzer. Jitter is not
+the published UnMarker, and regeneration attacks are not tested. Hash
+deduplication removes exact duplicates only.
+
+\section{Conclusion}
+Replacing lattice snapping with natural resampling removes QIM's histogram
+spikes and adds gain invariance. Against a baseline that is already
+gain-invariant, rational dither modulation, DP-QIM's robustness advantage
+largely disappears and its marginal footprint is comparable. Evaluations of
+distribution-preserving watermarks should therefore include gain-invariant
+lattice baselines, fidelity measures beyond mean PSNR, and detectors beyond
+the marginal. Code and evaluation records: \codeurl.
+
+\section*{Acknowledgment}
+An AI assistant (Claude, Anthropic) was used for code development, experiment
+automation and drafting. The authors reviewed all code, results and text and
+take full responsibility for them.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

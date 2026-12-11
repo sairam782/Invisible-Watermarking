@@ -58,6 +58,33 @@ files are protected from overwrite, so move `results/v3/` aside before a full
 rerun. Source images come from scikit-image and Matplotlib; missing inputs
 raise an error rather than silently shrinking the dataset.
 
+## Scaled study for ICICT 2027 (v4, in progress)
+
+A second, anonymized manuscript in [`paper_icict/`](paper_icict/) extends the
+study to Kodak, DIV2K and (optionally) BOSSbase. It adds three things: a
+gain-invariant baseline, rational dither modulation
+([`src/rdm_watermark.py`](src/rdm_watermark.py)); a co-occurrence detector
+([`src/steganalysis.py`](src/steganalysis.py)); and a pretrained RivaGAN
+learned watermark ([`src/rivagan_baseline.py`](src/rivagan_baseline.py)).
+The large runs are Slurm array jobs for NJIT Wulver; see
+[`slurm/README.md`](slurm/README.md). Small runs work on a laptop:
+
+```bash
+pip install -r requirements-v4.txt && pytest -q
+for f in 0 1 2 3 4; do python -m experiments.eval_v4 curves --out results/v4/builtin --fold $f; done
+python -m experiments.eval_v4 merge  --out results/v4/builtin
+python -m experiments.eval_v4 report --out results/v4/builtin
+for p in 64 256 1024; do for m in 1 2; do for f in 0 1 2 3 4; do
+  python -m experiments.detect_v4 part --out results/v4/builtin --payload $p --margin $m --fold $f; done; done; done
+python -m experiments.detect_v4 merge --out results/v4/builtin
+python -m experiments.icict_tables --results results/v4/builtin --tag builtin --dataset builtin
+```
+
+`results/v4/builtin/` already holds these development results on the 43
+crops. They reproduce the v3 numbers exactly. They also show that RDM, at
+matched fidelity, matches or exceeds DP-QIM's robustness, which is why the
+ICICT manuscript is framed as a comparison with gain-invariant codes.
+
 ## Layout
 
 ```
@@ -66,6 +93,10 @@ experiments/    scripts that produce results/v3 and the paper's tables and figur
 tests/          pytest suite
 paper/          LaTeX manuscript, generated tables and figures, handout
 results/v3/     results reported in the paper
+results/v4/     scaled (v4) results; builtin/ = 43-crop development run
+paper_icict/    anonymized ICICT 2027 manuscript (numbers generated from results/v4)
+slurm/          NJIT Wulver job scripts for the v4 runs
+tools/          anonymous review copy exporter
 results/v2/     earlier records, kept for transparency (superseded)
 submission/     files for preprint submission
 ```

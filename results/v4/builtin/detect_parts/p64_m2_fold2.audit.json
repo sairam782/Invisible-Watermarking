@@ -1,0 +1,26 @@
+{
+ "fold": 2,
+ "payload": 64,
+ "margin": 2.0,
+ "cdf_boundary": 0.0,
+ "dp_calib_psnr": 54.44396823277776,
+ "n_train": 31,
+ "n_test": 12,
+ "n_calib": 31,
+ "qim_delta": 48,
+ "qim_calib_psnr": 54.4022420666051,
+ "rdm_delta": 5.0,
+ "rdm_calib_psnr": 55.50707897804104,
+ "dp_test_psnr": 52.608396473114745,
+ "qim_test_psnr": 55.005319633356486,
+ "rdm_test_psnr": 48.534951323533136,
+ "seconds": 5.541491985321045,
+ "corpus": {
+  "dataset": "builtin",
+  "sources": 14,
+  "aliases": {
+   "cat": "chelsea"
+  },
+  "too_small": []
+ }
+}
