@@ -36,3 +36,4 @@ paper_icict/*.out
 paper_icict/*.bbl
 paper_icict/*.blg
 slurm/logs/
+slurm/local_env.sh

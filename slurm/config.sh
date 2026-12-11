@@ -8,6 +8,14 @@
 # Wulver allocations are normally held by a faculty PI; the account below is
 # usually the PI's UCID. Check https://hpc.njit.edu for the current rules.
 
+# Values detected by setup_env.sh / submit_all.sh are kept here (not committed).
+_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+[[ -f "$_here/local_env.sh" ]] && source "$_here/local_env.sh"
+# Make `module` available in non-interactive shells (Lmod).
+type module >/dev/null 2>&1 || source /etc/profile.d/lmod.sh 2>/dev/null \
+  || source /usr/share/lmod/lmod/init/bash 2>/dev/null || true
+
 export WULVER_ACCOUNT="${WULVER_ACCOUNT:-FILL_IN_ACCOUNT}"     # e.g. the sponsoring PI's UCID
 export WULVER_PARTITION="${WULVER_PARTITION:-general}"           # CPU partition; verify with sinfo
 export WULVER_QOS="${WULVER_QOS:-standard}"                # "standard" bills the allocation; "low" may be free but preemptible
@@ -19,11 +27,12 @@ export DATA_DIR="${DATA_DIR:-$HOME/dpqim_data}"          # Kodak ~15 MB, DIV2K ~
 export RESULTS_DIR="${RESULTS_DIR:-$REPO_DIR/results/v4}"
 export VENV_DIR="${VENV_DIR:-$HOME/venvs/dpqim}"
 export LOG_DIR="${LOG_DIR:-$REPO_DIR/slurm/logs}"
+export MAIL_USER="${MAIL_USER:-}"                         # set to get Slurm emails (job end / failure)
 
 load_env() {
     module purge >/dev/null 2>&1 || true
     # PY_MODULE is unquoted on purpose: it may list several modules, e.g. "foss/2024a Python/3.12.3"
-    if [[ "$PY_MODULE" != FILL_IN* ]]; then module load $PY_MODULE; fi
+    if [[ -n "$PY_MODULE" && "$PY_MODULE" != FILL_IN* ]]; then module load $PY_MODULE; fi
     # shellcheck disable=SC1091
     source "$VENV_DIR/bin/activate"
     export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1   # one core per task

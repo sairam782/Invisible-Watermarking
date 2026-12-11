@@ -24,3 +24,10 @@ if [[ -d "$OUT/learned_parts" && ! -s "$OUT/learned_wm.json" ]]; then
 fi
 python -m experiments.icict_tables --results "$OUT" --tag "$DATASET" $(corpus_args "$DATASET") \
        ${MAX_SOURCES:+--max-sources $MAX_SOURCES}
+
+# Email a short summary if a mailer exists on the node (Slurm also sends its own END mail).
+if [[ -n "${MAIL_USER:-}" ]] && command -v mail >/dev/null; then
+  { echo "DP-QIM v4 results for $DATASET are in $OUT"; echo;
+    head -n 30 "$OUT/curves_uv33_p64.md" 2>/dev/null; echo; cat "$OUT/detect.md" 2>/dev/null;
+    echo; cat "$OUT/learned_wm.md" 2>/dev/null; } | mail -s "DP-QIM $DATASET runs finished" "$MAIL_USER" || true
+fi

@@ -3,7 +3,25 @@
 Everything here runs under your own Wulver login. Nothing is submitted
 anywhere except the Slurm queue.
 
-## 0. One-time setup (login node)
+## Quick start: one command
+
+```bash
+ssh <ucid>@wulver.njit.edu
+git clone -b claude/research-paper-publication-6wnwmd https://github.com/sairam782/Invisible-Watermarking.git ~/invisible-watermarking
+cd ~/invisible-watermarking
+MAIL_USER=<your email> nohup bash slurm/run_everything.sh > slurm/run_everything.log 2>&1 &
+tail -f slurm/run_everything.log      # Ctrl-C stops watching; the script keeps running
+```
+
+`run_everything.sh` picks a Python module and your Slurm account
+automatically. If you have more than one account it stops and asks you to
+set `WULVER_ACCOUNT`. It installs the environment, runs the tests and
+downloads Kodak and DIV2K, then queues both corpora with RivaGAN included.
+With `MAIL_USER` set, Slurm emails you if any array fails and when each
+corpus's final job ends; the final job also mails a results summary if the
+node has `mail`.
+
+## 0. One-time setup, step by step (login node)
 
 ```bash
 ssh <ucid>@wulver.njit.edu
