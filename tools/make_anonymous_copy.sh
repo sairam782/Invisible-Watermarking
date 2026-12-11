@@ -64,7 +64,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 EOF
 # Identifying terms: extend with ANON_TERMS="term1|term2" if needed.
-TERMS="${ANON_TERMS:-gaduputi|sairam|abhishek|ag2936|njit|new jersey institute|invisible-watermarking|github\.com/}"
+TERMS="${ANON_TERMS:-gaduputi|sairam|abhishek|ag2936|njit|new jersey institute|wulver|invisible-watermarking|github\.com/}"
 # Absolute home paths in result provenance would also identify the author.
 if grep -R -n -i -I -E "$TERMS|/home/[a-z0-9_]+|/Users/[A-Za-z0-9_]+" "$DEST" \
      --exclude-dir=.git; then

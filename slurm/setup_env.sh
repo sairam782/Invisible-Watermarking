@@ -15,5 +15,5 @@ python -m pip install --upgrade pip
 python -m pip install -r "$REPO_DIR/requirements-v4.txt"
 cd "$REPO_DIR"
 python -m pytest -q
-python -m pip freeze > "$REPO_DIR/slurm/pip_freeze_wulver.txt"
+python -m pip freeze > "$REPO_DIR/slurm/pip_freeze_cluster.txt"
 echo "Environment ready at $VENV_DIR"
