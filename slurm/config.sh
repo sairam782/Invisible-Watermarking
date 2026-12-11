@@ -12,9 +12,18 @@
 _here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 [[ -f "$_here/local_env.sh" ]] && source "$_here/local_env.sh"
-# Make `module` available in non-interactive shells (Lmod).
-type module >/dev/null 2>&1 || source /etc/profile.d/lmod.sh 2>/dev/null \
-  || source /usr/share/lmod/lmod/init/bash 2>/dev/null || true
+# Make `module` available in non-interactive shells (Lmod / environment modules).
+init_modules() {
+  type module >/dev/null 2>&1 && return 0
+  local f
+  for f in /etc/profile.d/z00_lmod.sh /etc/profile.d/lmod.sh /etc/profile.d/modules.sh \
+           /usr/share/lmod/lmod/init/bash "${LMOD_PKG:-/nonexistent}/init/bash"; do
+    # shellcheck disable=SC1090
+    [[ -f "$f" ]] && source "$f" >/dev/null 2>&1 && type module >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+init_modules || true
 
 export WULVER_ACCOUNT="${WULVER_ACCOUNT:-FILL_IN_ACCOUNT}"     # e.g. the sponsoring PI's UCID
 export WULVER_PARTITION="${WULVER_PARTITION:-general}"           # CPU partition; verify with sinfo
