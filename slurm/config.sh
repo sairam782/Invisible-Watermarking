@@ -22,7 +22,8 @@ export LOG_DIR="${LOG_DIR:-$REPO_DIR/slurm/logs}"
 
 load_env() {
     module purge >/dev/null 2>&1 || true
-    if [[ "$PY_MODULE" != FILL_IN* ]]; then module load "$PY_MODULE"; fi
+    # PY_MODULE is unquoted on purpose: it may list several modules, e.g. "foss/2024a Python/3.12.3"
+    if [[ "$PY_MODULE" != FILL_IN* ]]; then module load $PY_MODULE; fi
     # shellcheck disable=SC1091
     source "$VENV_DIR/bin/activate"
     export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1   # one core per task

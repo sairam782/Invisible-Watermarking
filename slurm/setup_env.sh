@@ -7,7 +7,7 @@ if [[ "$PY_MODULE" == FILL_IN* ]]; then
     echo "Set PY_MODULE in slurm/config.sh first (see 'module spider Python')." >&2; exit 1
 fi
 module purge >/dev/null 2>&1 || true
-module load "$PY_MODULE"
+module load $PY_MODULE   # unquoted: may list several modules, e.g. "foss/2024a Python/3.12.3"
 python3 --version
 python3 -m venv "$VENV_DIR"
 source "$VENV_DIR/bin/activate"
