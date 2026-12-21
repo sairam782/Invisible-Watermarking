@@ -59,4 +59,5 @@ python -m pip install -q --no-deps invisible-watermark onnxruntime || echo "Riva
 cd "$REPO_DIR"
 python -m pytest -q
 python -m pip freeze > "$REPO_DIR/slurm/pip_freeze_cluster.txt"
+touch "$VENV_DIR/.dpqim_ready"
 echo "Environment ready at $VENV_DIR"

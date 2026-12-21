@@ -23,10 +23,11 @@
 \newtheorem{proposition}{Proposition}
 
 %% ---------------------------------------------------------------- results
-\def\restag{builtin}            % builtin | kodak | div2k | bossbase
+\def\restag{builtin}            % builtin | kodak | div2k | bossbase | placeholder
 \input{generated/\restag/numbers.tex}
 \newcommand{\gen}[1]{generated/\restag/#1}
 \newcommand{\codeurl}{\url{https://anonymous.4open.science/r/XXXX}}  % TODO: anonymous mirror
+\newcommand{\PH}{\colorbox{yellow}{\textbf{??}}}  % marks a number still to come
 \newcommand{\provisional}{\ifdefstring{\restag}{builtin}{%
   \noindent\fbox{\parbox{0.95\columnwidth}{\color{red}\footnotesize DRAFT: numbers are from
   the 43-crop development set, not the large-corpus runs. Switch \texttt{\textbackslash restag}
@@ -226,12 +227,10 @@ images and barely at all in smooth ones.
 \section{Evaluation Protocol}
 \label{sec:protocol}
 
-\textbf{Data.} We cut non-overlapping $256{\times}256$ crops on an even grid,
-at most four per source. Corpora are Kodak~\cite{Kodak} (24 photographs),
-DIV2K~\cite{Agustsson2017div2k} (900 training and validation photographs) and,
-optionally, BOSSbase~\cite{Bas2011boss}. Exact duplicate sources are removed by
-decoded-pixel hash and duplicate crops are rejected. The reported run uses
-\NCrops{} crops from \NSources{} \DataName{} sources.
+\textbf{Data.} The sources are \DataSentence. We cut non-overlapping
+$256{\times}256$ crops on an even grid, at most four per source, giving
+\NCrops{} crops from \NSources{} sources. Exact duplicate sources are removed
+by decoded-pixel hash and duplicate crops are rejected.
 
 \textbf{Splits.} Five folds are grouped by source, so no test crop shares a
 photograph with a training crop. DP-QIM's CDF and pools, the attacker's natural

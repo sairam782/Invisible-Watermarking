@@ -35,6 +35,13 @@ ATTACKS = [("identity", "None", "none"),
 PAY = {64: "A", 256: "B", 1024: "C"}
 DATASET_NAMES = {"builtin": "bundled photographs", "kodak": "Kodak", "div2k": "DIV2K",
                  "bossbase": "BOSSbase", "folder": "custom"}
+DATA_SENTENCES = {
+    "builtin": "the real photographs distributed with scikit-image and Matplotlib "
+               "(synthetic images excluded; \\texttt{cat} is an alias of \\texttt{chelsea} and is dropped)",
+    "kodak": "the Kodak suite~\\cite{Kodak} ($768{\\times}512$ photographs)",
+    "div2k": "the DIV2K training and validation sets~\\cite{Agustsson2017div2k} (2K-resolution photographs)",
+    "bossbase": "BOSSbase~\\cite{Bas2011boss} (grayscale $512{\\times}512$ photographs)",
+}
 COL = {"DP-QIM": "#C0392B", "DCT-QIM": "#555555", "RDM": "#2471A3", "RivaGAN": "#7D3C98"}
 
 
@@ -251,6 +258,7 @@ def main():
     mac("NCrops", f"{summary['n_crops']:,}".replace(",", "{,}"))
     mac("NSources", f"{summary['n_sources']:,}".replace(",", "{,}"))
     mac("ProvisionalTag", args.tag)
+    mac("DataSentence", DATA_SENTENCES.get(corpus["dataset"], "the photographs in a custom folder"))
     robustness(summary, mac, out)
     fig_curves(res / "curves_uv33_p64.json", out)
     if (res / "detect.json").exists():

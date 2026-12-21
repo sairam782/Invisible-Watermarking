@@ -21,6 +21,13 @@ if [[ "$WULVER_ACCOUNT" == FILL_IN* ]]; then
   fi
 fi
 mkdir -p "$LOG_DIR"
+U="${USER:-$(whoami)}"
+if [[ -z "${FORCE:-}" ]] && command -v squeue >/dev/null \
+   && squeue -h -u "$U" -o "%j" 2>/dev/null | grep -q -- "-$DATASET\$"; then
+  echo "Jobs for $DATASET are already queued or running (squeue -u $U); not submitting again." >&2
+  echo "Set FORCE=1 to submit anyway." >&2
+  exit 0
+fi
 COMMON=(--account="$WULVER_ACCOUNT" --partition="$WULVER_PARTITION" --qos="$WULVER_QOS" --parsable)
 MAIL_FAIL=(); MAIL_DONE=()
 if [[ -n "$MAIL_USER" ]]; then
@@ -32,24 +39,24 @@ UVS="33"; [[ -n "${ABLATION:-}" ]] && UVS="33 22 43"
 deps=()
 if [[ -z "${SKIP_CURVES:-}" ]]; then
   for uv in $UVS; do
-    jid=$(sbatch "${COMMON[@]}" "${MAIL_FAIL[@]}" --array=0-$(( 5 * NSHARDS - 1 )) \
+    jid=$(sbatch "${COMMON[@]}" "${MAIL_FAIL[@]}" --job-name="dpqim-curves$uv-$DATASET" --array=0-$(( 5 * NSHARDS - 1 )) \
           --output="$LOG_DIR/curves_${DATASET}_uv${uv}_%A_%a.out" \
           --export="$ENVV,UV=$uv" "$REPO_DIR/slurm/curves.sbatch")
     echo "curves uv=$uv: job $jid"; deps+=("$jid")
   done
 fi
 if [[ -z "${SKIP_DETECT:-}" ]]; then
-  jid=$(sbatch "${COMMON[@]}" "${MAIL_FAIL[@]}" --array=0-29 --output="$LOG_DIR/detect_${DATASET}_%A_%a.out" \
+  jid=$(sbatch "${COMMON[@]}" "${MAIL_FAIL[@]}" --job-name="dpqim-detect-$DATASET" --array=0-29 --output="$LOG_DIR/detect_${DATASET}_%A_%a.out" \
         --export="$ENVV" "$REPO_DIR/slurm/detect.sbatch")
   echo "detect: job $jid"; deps+=("$jid")
 fi
 if [[ -n "${LEARNED:-}" ]]; then
-  jid=$(sbatch "${COMMON[@]}" "${MAIL_FAIL[@]}" --array=0-4 --output="$LOG_DIR/learned_${DATASET}_%A_%a.out" \
+  jid=$(sbatch "${COMMON[@]}" "${MAIL_FAIL[@]}" --job-name="dpqim-learned-$DATASET" --array=0-4 --output="$LOG_DIR/learned_${DATASET}_%A_%a.out" \
         --export="$ENVV" "$REPO_DIR/slurm/learned.sbatch")
   echo "learned (RivaGAN): job $jid"; deps+=("$jid")
 fi
 dep=""; [[ ${#deps[@]} -gt 0 ]] && dep="--dependency=afterok:$(IFS=:; echo "${deps[*]}")"
-jid=$(sbatch "${COMMON[@]}" "${MAIL_DONE[@]}" $dep --output="$LOG_DIR/final_${DATASET}_%j.out" \
+jid=$(sbatch "${COMMON[@]}" "${MAIL_DONE[@]}" --job-name="dpqim-final-$DATASET" $dep --output="$LOG_DIR/final_${DATASET}_%j.out" \
       --export="$ENVV,UV_LIST=$UVS" "$REPO_DIR/slurm/finalize.sbatch")
 echo "finalize: job $jid (runs after the arrays succeed)"
 echo "Watch with: squeue -u ${USER:-$(whoami)} ; logs in $LOG_DIR"
