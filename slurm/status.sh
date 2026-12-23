@@ -6,7 +6,7 @@ source slurm/config.sh >/dev/null 2>&1 || true
 U="${USER:-$(whoami)}"
 echo "== git: $(git log --oneline -1)"
 echo "== local_env.sh:"; cat slurm/local_env.sh 2>/dev/null || echo "  (none: setup never finished)"
-echo "== venv: $VENV_DIR"; [[ -f "$VENV_DIR/.dpqim_ready" ]] && echo "  ready" || echo "  NOT ready"
+echo "== venv: $VENV_DIR"; [[ -f "$VENV_DIR/.dpqim_ready" ]] && echo "  ready" || echo "  NOT ready (run_everything.sh will run setup_env.sh first; safe to repeat)"
 echo "== run_everything.log (last 25 lines):"; tail -n 25 slurm/run_everything.log 2>/dev/null || echo "  (no log)"
 echo "== background run_everything still running?"; pgrep -u "$U" -af run_everything.sh || echo "  no"
 echo "== data:"; for d in kodak div2k/DIV2K_train_HR div2k/DIV2K_valid_HR; do

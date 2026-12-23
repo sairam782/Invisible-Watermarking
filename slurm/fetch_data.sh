@@ -30,8 +30,13 @@ for ds in "$@"; do
     *) echo "unknown dataset $ds (kodak|div2k|bossbase)" >&2; exit 1 ;;
   esac
 done
-find kodak div2k bossbase -maxdepth 1 -type f \( -name '*.png' -o -name '*.zip' \) 2>/dev/null \
-  | sort | xargs -r sha256sum > "$DATA_DIR/SHA256SUMS.txt"
+# Only folders that exist: `find` on a missing folder exits non-zero, which
+# (with pipefail) used to end the script here, before the jobs were queued.
+dirs=(); for d in kodak div2k bossbase; do [[ -d $d ]] && dirs+=("$d"); done
+if [[ ${#dirs[@]} -gt 0 ]]; then
+  find "${dirs[@]}" -maxdepth 1 -type f \( -name '*.png' -o -name '*.zip' \) \
+    | sort | xargs -r sha256sum > "$DATA_DIR/SHA256SUMS.txt"
+fi
 echo "Counts:"; for d in kodak div2k/DIV2K_train_HR div2k/DIV2K_valid_HR bossbase/BOSSbase_1.01; do
-  [[ -d $d ]] && echo "  $d: $(ls "$d" | wc -l) files"; done
+  if [[ -d $d ]]; then echo "  $d: $(ls "$d" | wc -l) files"; fi; done
 echo "Checksums in $DATA_DIR/SHA256SUMS.txt"
