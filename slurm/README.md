@@ -21,6 +21,70 @@ With `MAIL_USER` set, Slurm emails you if any array fails and when each
 corpus's final job ends; the final job also mails a results summary if the
 node has `mail`.
 
+## When Wulver has no internet (e.g. winter break)
+
+If Wulver cannot reach outside NJIT, `git pull`, `pip`, `wget` and
+`run_everything.sh` fail. Login (campus or VPN), Slurm jobs and
+scp/rsync from your own computer still work. Everything that needs the
+internet happens on your laptop. The rest happens on Wulver. In the
+commands, `L$` is your laptop and `W$` is Wulver.
+
+**1. Check whether the environment installed earlier works offline (W$).**
+```bash
+cd ~/invisible-watermarking && source slurm/config.sh && load_env \
+  && python -c "import numpy, scipy, sklearn, skimage, PIL, matplotlib; print('core ok')" \
+  && python -c "import onnxruntime, imwatermark; print('rivagan ok')" \
+  && python -m pytest -q && touch "$VENV_DIR/.dpqim_ready" && echo READY
+```
+`READY` means skip to step 3. If only the `rivagan ok` line fails, run
+`python -m pytest -q && touch "$VENV_DIR/.dpqim_ready"` and submit without
+`LEARNED=1` (the RivaGAN table then stays empty).
+
+**2. If it does not work: bring Linux wheels from the laptop.**
+```bash
+L$ python3 -m pip download --only-binary=:all: --platform manylinux2014_x86_64 \
+     --platform manylinux_2_28_x86_64 --python-version 3.13 --implementation cp \
+     -r requirements-v4.txt -d wheels
+L$ python3 -m pip download --no-deps --only-binary=:all: --platform manylinux2014_x86_64 \
+     --platform manylinux_2_28_x86_64 --python-version 3.13 --implementation cp \
+     onnxruntime invisible-watermark -d wheels
+L$ rsync -av wheels <ucid>@wulver.njit.edu:dpqim_wheels/
+W$ cd ~/invisible-watermarking && source slurm/config.sh && module purge && module load $PY_MODULE
+W$ rm -rf "$VENV_DIR" && python3 -m venv "$VENV_DIR" && source "$VENV_DIR/bin/activate"
+W$ pip install --no-index --find-links ~/dpqim_wheels/wheels -r requirements-v4.txt
+W$ pip install --no-index --find-links ~/dpqim_wheels/wheels --no-deps onnxruntime invisible-watermark
+W$ python -m pytest -q && touch "$VENV_DIR/.dpqim_ready"
+```
+(`--python-version 3.13` matches the `Python/3.13.1` module saved in
+`slurm/local_env.sh`.) Tested: these wheels install with `--no-index` and
+all tests pass, RivaGAN included.
+
+**3. Submit without the downloader (W$).** Kodak is already in
+`~/dpqim_data/kodak`, so call `submit_all.sh` directly:
+```bash
+cd ~/invisible-watermarking && ls ~/dpqim_data/kodak | wc -l      # expect 24
+MAIL_USER=<your email> LEARNED=1 bash slurm/submit_all.sh kodak 1
+squeue -u $USER
+```
+
+**4. DIV2K (optional, about 3.7 GB to upload).**
+```bash
+L$ curl -LO http://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_train_HR.zip
+L$ curl -LO http://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_valid_HR.zip
+L$ rsync -av --partial --progress DIV2K_*_HR.zip <ucid>@wulver.njit.edu:dpqim_data/div2k/
+W$ cd ~/dpqim_data/div2k && unzip -q DIV2K_train_HR.zip && unzip -q DIV2K_valid_HR.zip
+W$ ls DIV2K_train_HR | wc -l; ls DIV2K_valid_HR | wc -l          # expect 800 and 100
+W$ cd ~/invisible-watermarking && MAIL_USER=<your email> LEARNED=1 bash slurm/submit_all.sh div2k 8
+```
+
+**5. Bring results back (L$, inside your laptop clone of this branch).**
+```bash
+L$ rsync -av <ucid>@wulver.njit.edu:invisible-watermarking/results/v4/kodak/ results/v4/kodak/
+L$ rsync -av <ucid>@wulver.njit.edu:invisible-watermarking/paper_icict/generated/kodak/ paper_icict/generated/kodak/
+L$ git add results/v4/kodak paper_icict/generated/kodak && git commit -m "Kodak results" && git push
+```
+Use `div2k` in place of `kodak` for DIV2K.
+
 ## 0. One-time setup, step by step (login node)
 
 ```bash
